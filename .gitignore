@@ -1,0 +1,9 @@
+# Fichiers générés par Maven
+target/
+
+# Fichiers d'IntelliJ (propres à ta machine)
+.idea/
+*.iml
+
+# Fichiers de test JSON
+*.json

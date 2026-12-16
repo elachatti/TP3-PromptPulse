@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PromptPulse ✨</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fbf7ff;
+            --card: #ffffff;
+            --text: #3b3355;
+            --muted: #9a92b5;
+            --primary: #8b7cf6;
+            --primary-soft: #efeaff;
+            --pink: #f9a8d4;
+            --pink-soft: #fff0f7;
+            --mint: #34c38f;
+            --mint-soft: #e6fbf2;
+            --orange: #f5a524;
+            --orange-soft: #fff6e5;
+            --red: #f0607a;
+            --red-soft: #ffeef1;
+            --radius: 20px;
+            --shadow: 0 8px 24px rgba(139, 124, 246, 0.12);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Nunito", system-ui, sans-serif;
+            background: radial-gradient(circle at top left, #fde8f4 0%, transparent 40%),
+            radial-gradient(circle at bottom right, #e8f0ff 0%, transparent 40%),
+            var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px 120px; }
+
+        /* ---------- Header ---------- */
+        header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+        .logo {
+            width: 54px; height: 54px; border-radius: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            display: grid; place-items: center; font-size: 28px; box-shadow: var(--shadow);
+        }
+        header h1 { margin: 0; font-size: 28px; font-weight: 800; }
+        header p { margin: 2px 0 0; color: var(--muted); }
+
+        /* ---------- Cards ---------- */
+        .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+        .card { background: var(--card); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 20px; }
+        .card h2 { margin: 0 0 14px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+
+        /* Engineers with quota bars */
+        .engineer { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px dashed #eee6ff; }
+        .engineer:last-child { border-bottom: none; }
+        .avatar {
+            width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+            display: grid; place-items: center; font-weight: 800; color: white;
+        }
+        .engineer .info { flex: 1; min-width: 0; }
+        .engineer .name { font-weight: 700; }
+        .engineer .team { font-size: 13px; color: var(--muted); }
+        .bar { height: 10px; background: #f2eefc; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+        .bar > div { height: 100%; border-radius: 99px; transition: width 0.8s ease; width: 0; }
+        .numbers { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+        .badge.normal { background: var(--mint-soft); color: var(--mint); }
+        .badge.near   { background: var(--orange-soft); color: var(--orange); }
+        .badge.reached{ background: var(--red-soft); color: var(--red); }
+
+        /* Models */
+        .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+        .chip { background: var(--primary-soft); color: var(--primary); padding: 8px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+        .chip small { color: var(--muted); font-weight: 600; margin-left: 4px; }
+
+        /* Form */
+        .form { display: grid; gap: 10px; }
+        .form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        input, select, textarea {
+            font: inherit; color: var(--text); width: 100%;
+            border: 2px solid #eee6ff; border-radius: 14px; padding: 10px 12px; background: #fdfcff; outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        .btn {
+            font: inherit; font-weight: 700; border: none; cursor: pointer; border-radius: 14px; padding: 11px 16px;
+            background: linear-gradient(135deg, var(--primary), #a78bfa); color: white;
+            box-shadow: 0 6px 16px rgba(139, 124, 246, 0.35); transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(139, 124, 246, 0.4); }
+        .msg { font-size: 14px; font-weight: 600; min-height: 20px; margin: 4px 0 0; }
+        .msg.ok { color: var(--mint); } .msg.error { color: var(--red); }
+
+        /* History table */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px; }
+        td { padding: 10px 8px; border-top: 1px solid #f3effd; }
+        tr:hover td { background: #fcfaff; }
+        .tokens { font-weight: 700; color: var(--primary); }
+
+        /* ---------- Floating assistant button ---------- */
+        .fab {
+            position: fixed; right: 24px; bottom: 24px; width: 64px; height: 64px; border-radius: 50%;
+            border: none; cursor: pointer; font-size: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--pink));
+            box-shadow: 0 10px 28px rgba(139, 124, 246, 0.5);
+            transition: transform 0.2s; z-index: 1000;
+            animation: float 3s ease-in-out infinite;
+        }
+        .fab:hover { transform: scale(1.08); }
+        @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+        /* ---------- Chat panel ---------- */
+        .chat {
+            position: fixed; right: 24px; bottom: 100px; width: 380px; height: 560px; max-height: calc(100vh - 130px);
+            background: white; border-radius: 24px; box-shadow: 0 20px 50px rgba(59, 51, 85, 0.25);
+            display: flex; flex-direction: column; overflow: hidden; z-index: 999;
+            transform-origin: bottom right; transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .chat.hidden { transform: scale(0.6); opacity: 0; pointer-events: none; }
+        @media (max-width: 450px) { .chat { right: 10px; left: 10px; width: auto; } }
+
+        .chat-header { background: linear-gradient(135deg, var(--primary), var(--pink)); color: white; padding: 14px 16px; }
+        .chat-header .top { display: flex; align-items: center; gap: 10px; }
+        .bot-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.3); display: grid; place-items: center; font-size: 22px; }
+        .chat-header .title { font-weight: 800; flex: 1; }
+        .chat-header .title small { display: block; font-weight: 600; opacity: 0.85; font-size: 12px; }
+        .icon-btn { background: rgba(255,255,255,0.25); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+        .icon-btn:hover { background: rgba(255,255,255,0.4); }
+        .conv { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; }
+        .conv input { padding: 4px 10px; border-radius: 10px; border: none; font-size: 12px; background: rgba(255,255,255,0.9); width: 130px; }
+        .conv button { background: rgba(255,255,255,0.25); color: white; border: none; border-radius: 10px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+
+        .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #fdfbff; }
+        .bubble { max-width: 85%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; animation: pop 0.2s ease; }
+        @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .bubble.user { align-self: flex-end; background: linear-gradient(135deg, var(--primary), #a78bfa); color: white; border-bottom-right-radius: 6px; }
+        .bubble.bot { align-self: flex-start; background: white; border: 2px solid var(--primary-soft); border-bottom-left-radius: 6px; }
+        .bubble.error { background: var(--red-soft); color: var(--red); border-color: var(--red-soft); }
+
+        .typing { display: inline-flex; gap: 4px; }
+        .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: blink 1.2s infinite; }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%,80%,100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+        .suggestions { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; background: #fdfbff; }
+        .suggestions button { border: 2px solid var(--primary-soft); background: white; color: var(--primary); border-radius: 99px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .suggestions button:hover { background: var(--primary-soft); }
+
+        .chat-footer { padding: 12px; border-top: 1px solid #f3effd; background: white; }
+        .chat-footer .input-row { display: flex; gap: 8px; align-items: flex-end; }
+        .chat-footer textarea { resize: none; height: 44px; border-radius: 16px; }
+        .send { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; padding: 0; font-size: 18px; }
+        .toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 8px; cursor: pointer; user-select: none; }
+        .toggle input { display: none; }
+        .switch { width: 34px; height: 20px; background: #e6e0f5; border-radius: 99px; position: relative; transition: background 0.2s; }
+        .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; transition: left 0.2s; }
+        .toggle input:checked + .switch { background: var(--primary); }
+        .toggle input:checked + .switch::after { left: 17px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">✨</div>
+        <div>
+            <h1>PromptPulse</h1>
+            <p>AI token usage monitoring for NovaStack engineers 💜</p>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div>
+            <div class="card">
+                <h2>👩‍💻 Engineers &amp; monthly quotas</h2>
+                <div id="engineers"></div>
+            </div>
+
+            <div class="card">
+                <h2>📜 Usage history</h2>
+                <table>
+                    <thead><tr><th>Date</th><th>Engineer</th><th>Model</th><th>Tokens</th><th>Purpose</th></tr></thead>
+                    <tbody id="usages"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2>🧠 AI models</h2>
+                <div class="chips" id="models"></div>
+            </div>
+
+            <div class="card">
+                <h2>➕ Record a usage</h2>
+                <div class="form">
+                    <select id="engineerSelect"></select>
+                    <select id="modelSelect"></select>
+                    <div class="row">
+                        <input id="inputTokens" type="number" min="0" placeholder="Input tokens">
+                        <input id="outputTokens" type="number" min="0" placeholder="Output tokens">
+                    </div>
+                    <input id="purpose" placeholder="Purpose (e.g. Code review)">
+                    <button class="btn" onclick="recordUsage()">Save usage</button>
+                    <p class="msg" id="usageMessage"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ---------- Floating assistant ---------- -->
+<button class="fab" id="fab" onclick="toggleChat()" title="PromptPulse assistant">🤖</button>
+
+<div class="chat hidden" id="chat">
+    <div class="chat-header">
+        <div class="top">
+            <div class="bot-avatar">🤖</div>
+            <div class="title">Pulse assistant<small>Ask me about token usage ✨</small></div>
+            <button class="icon-btn" onclick="toggleChat()" title="Close">✕</button>
+        </div>
+        <div class="conv">
+            💬 Conversation:
+            <input id="conversationId" value="web-1">
+            <button onclick="newConversation()">New ✨</button>
+        </div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="suggestions">
+        <button onclick="suggest('How many tokens has Nour Ben Salem used this month?')">Nour's usage</button>
+        <button onclick="suggest('How many tokens does she have left?')">Tokens left?</button>
+        <button onclick="suggest('What is the quota status of Meriem Jlassi?')">Meriem's status</button>
+    </div>
+
+    <div class="chat-footer">
+        <div class="input-row">
+            <textarea id="question" placeholder="Type your question..." onkeydown="onKey(event)"></textarea>
+            <button class="btn send" onclick="send()" title="Send">➤</button>
+        </div>
+        <label class="toggle">
+            <input type="checkbox" id="streamMode" checked>
+            <span class="switch"></span>
+            Streaming mode (SSE)
+        </label>
+    </div>
+</div>
+
+<script>
+    // ================= Helpers =================
+    async function getJson(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+    }
+
+    function el(tag, className, text) {
+        const e = document.createElement(tag);
+        if (className) e.className = className;
+        if (text !== undefined) e.textContent = text;   // textContent: no HTML injection
+        return e;
+    }
+
+    const avatarColors = ["#8b7cf6", "#f472b6", "#34c38f", "#f5a524", "#60a5fa"];
+    function initials(name) {
+        return name.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    // ================= Engineers + quotas =================
+    async function loadEngineers() {
+        const engineers = await getJson("/api/engineers");
+        const box = document.getElementById("engineers");
+        const select = document.getElementById("engineerSelect");
+        box.innerHTML = "";
+        select.innerHTML = "";
+
+        for (const [i, e] of engineers.entries()) {
+            const row = el("div", "engineer");
+            const avatar = el("div", "avatar", initials(e.fullName));
+            avatar.style.background = avatarColors[i % avatarColors.length];
+
+            const info = el("div", "info");
+            info.appendChild(el("div", "name", e.fullName));
+            info.appendChild(el("div", "team", e.team + " team"));
+            const bar = el("div", "bar");
+            const fill = el("div");
+            bar.appendChild(fill);
+            info.appendChild(bar);
+            const numbers = el("div", "numbers", "Loading...");
+            info.appendChild(numbers);
+
+            const badge = el("span", "badge", "...");
+            row.append(avatar, info, badge);
+            box.appendChild(row);
+
+            select.add(new Option(e.fullName, e.id));
+            loadQuota(e.id, fill, numbers, badge);
+        }
+    }
+
+    async function loadQuota(id, fill, numbers, badge) {
+        try {
+            const q = await getJson(`/api/engineers/${id}/quota`);
+            const pct = Math.min(q.usagePercentage, 100);
+            let cls = "normal", color = "var(--mint)";
+            if (q.usagePercentage >= 100) { cls = "reached"; color = "var(--red)"; }
+            else if (q.usagePercentage >= 80) { cls = "near"; color = "var(--orange)"; }
+
+            fill.style.background = color;
+            requestAnimationFrame(() => fill.style.width = pct + "%");
+            numbers.textContent = `${q.consumedTokens.toLocaleString()} / ${q.monthlyTokenLimit.toLocaleString()} tokens · ${q.usagePercentage}% · ${q.remainingTokens.toLocaleString()} left`;
+            badge.className = "badge " + cls;
+            badge.textContent = q.status;
+        } catch (err) {
+            numbers.textContent = "Could not load quota";
+        }
+    }
+
+    // ================= Models =================
+    async function loadModels() {
+        const models = await getJson("/api/models");
+        const box = document.getElementById("models");
+        const select = document.getElementById("modelSelect");
+        box.innerHTML = "";
+        select.innerHTML = "";
+        for (const m of models) {
+            const chip = el("span", "chip", m.modelName);
+            chip.appendChild(el("small", null, m.provider));
+            box.appendChild(chip);
+            select.add(new Option(`${m.modelName} (${m.provider})`, m.id));
+        }
+    }
+
+    // ================= Record a usage =================
+    async function recordUsage() {
+        const msg = document.getElementById("usageMessage");
+        const num = id => {
+            const v = document.getElementById(id).value;
+            return v === "" ? null : Number(v);
+        };
+        const body = {
+            engineerId: Number(document.getElementById("engineerSelect").value),
+            modelId: Number(document.getElementById("modelSelect").value),
+            inputTokens: num("inputTokens"),
+            outputTokens: num("outputTokens"),
+            purpose: document.getElementById("purpose").value
+        };
+        const res = await fetch("/api/usages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (res.status === 201) {
+            msg.className = "msg ok";
+            msg.textContent = `🎉 Saved! ${data.inputTokens + data.outputTokens} tokens for ${data.engineerName}`;
+            ["inputTokens", "outputTokens", "purpose"].forEach(id => document.getElementById(id).value = "");
+            loadUsages();
+            loadEngineers();   // refresh the quota bars
+        } else {
+            msg.className = "msg error";
+            msg.textContent = `😿 Error ${res.status}: ${data.message || data.error}`;
+        }
+    }
+
+    // ================= Usage history =================
+    async function loadUsages() {
+        const usages = await getJson("/api/usages");
+        const tbody = document.getElementById("usages");
+        tbody.innerHTML = "";
+        for (const u of usages.slice().reverse()) {   // most recent first
+            const row = tbody.insertRow();
+            row.insertCell().textContent = u.usedAt.replace("T", " ").substring(0, 16);
+            row.insertCell().textContent = u.engineerName;
+            row.insertCell().textContent = u.modelName;
+            const t = row.insertCell();
+            t.className = "tokens";
+            t.textContent = (u.inputTokens + u.outputTokens).toLocaleString();
+            t.title = `${u.inputTokens} in / ${u.outputTokens} out`;
+            row.insertCell().textContent = u.purpose;
+        }
+    }
+
+    // ================= Chat assistant =================
+    const messages = document.getElementById("messages");
+
+    function toggleChat() {
+        const chat = document.getElementById("chat");
+        chat.classList.toggle("hidden");
+        document.getElementById("fab").textContent = chat.classList.contains("hidden") ? "🤖" : "✕";
+        if (!chat.classList.contains("hidden")) document.getElementById("question").focus();
+    }
+
+    function addBubble(text, who) {
+        const b = el("div", "bubble " + who, text);
+        messages.appendChild(b);
+        messages.scrollTop = messages.scrollHeight;
+        return b;
+    }
+
+    function typingBubble() {
+        const b = el("div", "bubble bot");
+        const dots = el("span", "typing");
+        dots.append(el("span"), el("span"), el("span"));
+        b.appendChild(dots);
+        messages.appendChild(b);
+        messages.scrollTop = messages.scrollHeight;
+        return b;
+    }
+
+    function newConversation() {
+        document.getElementById("conversationId").value = "web-" + Math.random().toString(36).substring(2, 7);
+        messages.innerHTML = "";
+        addBubble("New conversation started ✨ I don't remember anything yet!", "bot");
+    }
+
+    function suggest(text) {
+        document.getElementById("question").value = text;
+        send();
+    }
+
+    function onKey(event) {
+        if (event.key === "Enter" && !event.shiftKey) {   // Enter = send, Shift+Enter = new line
+            event.preventDefault();
+            send();
+        }
+    }
+
+    async function send() {
+        const input = document.getElementById("question");
+        const question = input.value.trim();
+        if (!question) return;
+        const conversationId = document.getElementById("conversationId").value.trim() || "web-1";
+        input.value = "";
+        addBubble(question, "user");
+        const bubble = typingBubble();
+
+        try {
+            if (document.getElementById("streamMode").checked) {
+                await streamAnswer(question, conversationId, bubble);
+            } else {
+                await askAnswer(question, conversationId, bubble);
+            }
+        } catch (err) {
+            bubble.className = "bubble bot error";
+            bubble.textContent = "😿 Oops, something went wrong: " + err.message;
+        }
+    }
+
+    // POST /api/ai/ask : complete answer
+    async function askAnswer(question, conversationId, bubble) {
+        const res = await fetch("/api/ai/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question, conversationId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || res.status);
+        bubble.textContent = data.answer;
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    // GET /api/ai/stream : SSE, displayed piece by piece
+    async function streamAnswer(question, conversationId, bubble) {
+        const params = new URLSearchParams({ question, conversationId });
+        const res = await fetch("/api/ai/stream?" + params);
+        if (!res.ok) throw new Error(res.status);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let first = true;
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const events = buffer.split("\n\n");   // one SSE event = block ending with an empty line
+            buffer = events.pop();                  // keep the incomplete last block
+            for (const event of events) {
+                const data = event.split("\n")
+                    .filter(line => line.startsWith("data:"))
+                    .map(line => line.substring(5))     // remove "data:" but keep the spaces
+                    .join("\n");
+                if (first && data) { bubble.textContent = ""; first = false; }   // remove the typing dots
+                bubble.textContent += data;
+                messages.scrollTop = messages.scrollHeight;
+            }
+        }
+        if (first) bubble.textContent = "(empty answer)";
+    }
+
+    // ================= Initial load =================
+    addBubble("Hi! 👋 I'm the PromptPulse assistant. Ask me about an engineer's token usage!", "bot");
+    loadEngineers();
+    loadModels();
+    loadUsages();
+</script>
+</body>
+</html>
